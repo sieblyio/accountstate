@@ -22,12 +22,12 @@ import type {
 import type {
   BybitV5LinearExecutionRow,
   BybitV5LinearOrderRow,
-  BybitV5LinearPositionRow,
+  RestPositionInput,
   BybitV5PrivateEvent,
   BybitV5WalletBalanceRow,
   BybitV5WsExecutionRow,
   BybitV5WsOrderRow,
-  BybitV5WsPositionRow,
+  StreamPositionInput,
   BybitV5WsWalletRow,
 } from './types.js';
 import { bybitSubmission } from './submission.js';
@@ -137,7 +137,7 @@ export interface BybitPositionIdxInput {
   };
 }
 
-type BybitPositionRow = BybitV5LinearPositionRow | BybitV5WsPositionRow;
+type BybitPositionRow = RestPositionInput | StreamPositionInput;
 type BybitOrderRow = BybitV5LinearOrderRow | BybitV5WsOrderRow;
 type BybitExecutionRow = BybitV5LinearExecutionRow | BybitV5WsExecutionRow;
 type BybitWalletRow = BybitV5WalletBalanceRow | BybitV5WsWalletRow;
@@ -573,7 +573,7 @@ export const bybit = {
   rest: {
     positions(
       scope: AccountScope,
-      rows: BybitV5LinearPositionRow[],
+      rows: readonly RestPositionInput[],
       options?: BybitRestSnapshotOptions,
     ) {
       const normalizedRows = rows.map((row) =>
