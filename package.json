@@ -79,8 +79,8 @@
     "@types/ws": "^8.18.1",
     "@typescript-eslint/eslint-plugin": "^8.59.1",
     "@typescript-eslint/parser": "^8.59.1",
-    "binance": "^3.5.7",
-    "bybit-api": "^4.6.2",
+    "binance": "^3.6.15",
+    "bybit-api": "^4.8.7",
     "eslint": "^10.2.1",
     "eslint-config-prettier": "^10.1.8",
     "eslint-plugin-prettier": "^5.5.5",
@@ -92,8 +92,8 @@
     "typescript": "^6.0.3"
   },
   "peerDependencies": {
-    "binance": "^3.5.7",
-    "bybit-api": "^4.6.2"
+    "binance": "^3.6.15",
+    "bybit-api": "^4.8.7"
   },
   "peerDependenciesMeta": {
     "binance": {
@@ -110,5 +110,8 @@
   "bugs": {
     "url": "https://github.com/sieblyio/accountstate/issues"
   },
-  "homepage": "https://github.com/sieblyio/accountstate#readme"
+  "homepage": "https://github.com/sieblyio/accountstate#readme",
+  "overrides": {
+    "ws@8.21.1": "8.23.1"
+  }
 }

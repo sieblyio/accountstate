@@ -73,6 +73,11 @@ npm install accountstate binance
 npm install accountstate bybit-api
 ```
 
+With `binance@3.6.15` or `bybit-api@4.8.7`, add
+`"overrides": { "ws@8.21.1": "8.23.1" }` to your application's root `package.json`
+and run `npm install`. Both SDKs pin `ws@8.21.1`, which is affected by a
+[WebSocket advisory](https://github.com/advisories/GHSA-37g9-w4hg-h9qr).
+
 Looking for an adapter we haven't added yet? Build your own, or open an issue
 to request it.
 

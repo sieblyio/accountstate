@@ -11,8 +11,11 @@
     },
     "dependencies": {
         "accountstate": "file:..",
-        "binance": "3.5.7",
-        "bybit-api": "^4.6.2",
+        "binance": "3.6.15",
+        "bybit-api": "^4.8.7",
         "dotenv": "^16.6.1"
+    },
+    "overrides": {
+        "ws@8.21.1": "8.23.1"
     }
 }
