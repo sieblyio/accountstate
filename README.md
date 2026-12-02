@@ -453,4 +453,4 @@ Check out our JavaScript/TypeScript/Node.js SDKs & Projects:
 
 ## License
 
-MIT License - see LICENSE file for details.
+See the [MIT License](./LICENSE.md).
