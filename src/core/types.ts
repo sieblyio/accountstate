@@ -190,6 +190,18 @@ export interface NormalizedOrder extends AccountScope {
   raw?: unknown;
 }
 
+/** Account-level amounts reported by the venue, in the indicated currency. */
+export interface WalletTotals extends AccountScope {
+  accountType: string;
+  currency: string;
+  totalEquity: DecimalString;
+  totalWalletBalance: DecimalString;
+  totalMarginBalance: DecimalString;
+  totalAvailableBalance: DecimalString;
+  totalInitialMargin: DecimalString;
+  totalMaintenanceMargin: DecimalString;
+}
+
 export interface NormalizedBalance extends AccountScope {
   asset: string;
   walletBalance?: DecimalString;
@@ -277,6 +289,7 @@ export interface AccountView {
   positions: NormalizedPosition[];
   openOrders: NormalizedOrder[];
   balances: NormalizedBalance[];
+  walletTotals: WalletTotals[];
   fills: NormalizedFill[];
   lifecycles: PositionLifecycle[];
   confidence: AccountViewConfidence;
@@ -306,6 +319,7 @@ export interface SnapshotInput<T> {
   subject: SnapshotSubject;
   mode: SnapshotMode;
   rows: T[];
+  walletTotals?: WalletTotals[];
   asOfMs: TimestampMs;
   source: StateSource;
   coverage?: SnapshotCoverage;

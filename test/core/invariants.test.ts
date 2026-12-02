@@ -73,6 +73,7 @@ function view(overrides: Partial<AccountView> = {}): AccountView {
   return {
     scope,
     positions: [],
+    walletTotals: [],
     openOrders: [],
     balances: [],
     fills: [],

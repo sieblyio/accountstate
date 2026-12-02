@@ -39,6 +39,7 @@ export type {
   InvariantViolation,
   ManagedOrderMetadata,
   NormalizedBalance,
+  WalletTotals,
   NormalizedFill,
   NormalizedOrder,
   NormalizedOrderKind,

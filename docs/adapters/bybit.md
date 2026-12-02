@@ -65,6 +65,12 @@ for (const check of state.getAccount(scope).stateChecks) {
 }
 ```
 
+The account dump includes per-coin balances and `walletTotals` for each
+reported wallet type. For example, read the Unified wallet's reported USD
+equity with `state.getAccount(scope).walletTotals.find(w => w.accountType === 'UNIFIED')?.totalEquity`.
+A wallet update replaces its totals and updates only the coins it mentions.
+Empty amount strings from Bybit indicate an unavailable value.
+
 ## Supported V5 Linear Inputs
 
 REST helpers:
@@ -151,10 +157,12 @@ to symbol-level work only when the exchange event does not identify a side.
 The route helper follows Bybit V5 private stream semantics:
 
 - `order` rows with active statuses such as `New`, `PartiallyFilled`, or
-  `Untriggered` produce active order routes.
+  `Untriggered` and `Triggered` produce active order routes. Bybit reports
+  `Triggered` while a conditional order transitions to `New`. Executed quantity
+  comes from the order or execution update.
 - `order` rows with terminal/non-active statuses such as `Filled`,
   `Cancelled`, `Deactivated`, `PartiallyFilledCanceled`, `Rejected`,
-  `Expired`, or `Triggered` produce terminal order routes.
+  or `Expired` produce terminal order routes.
 - `execution` rows with `execType: "Trade"` produce fill routes.
 - `position` and `wallet` topics produce position and balance routes.
 

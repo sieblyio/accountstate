@@ -138,6 +138,7 @@ describe('core type contracts', () => {
     const view: AccountView = {
       scope,
       positions: [position],
+      walletTotals: [],
       openOrders: [order],
       balances: [
         {

@@ -97,7 +97,9 @@ describe('root package exports', () => {
       require: './dist/cjs/adapters/bybit/index.js',
       types: './dist/mjs/adapters/bybit/index.d.ts',
     });
-    expect(packageJson.files).toContain('docs/**/*.md');
+    expect(packageJson.files).toEqual(expect.arrayContaining([
+      'docs/README.md', 'docs/core/exchange-account-state-store.md', 'docs/adapters/**/*.md',
+    ]));
     expect(packageJson.files).not.toContain('llms.txt');
     expect(packageJson.files).not.toContain('.npmrc');
     expect(packageJson.files).not.toContain('.npmrc.template');
@@ -313,31 +315,17 @@ describe('root package exports', () => {
     }
   });
 
-  it('type-checks the Bybit subpath when the Bybit peer is installed', () => {
+  it('type-checks and runs the Bybit quick start and live snapshot example as a consumer', () => {
     const projectDir = createPackageFixtureProject({ includeBybit: true });
     try {
-      writeFixtureTypeProject(
-        projectDir,
-        `
-          import { bybit, type BybitV5LinearPositionRow } from 'accountstate/bybit';
-          import type { AccountScope } from 'accountstate';
-
-          const scope: AccountScope = {
-            exchange: 'bybit',
-            accountId: 'primary',
-            product: 'linear'
-          };
-
-          declare const rows: BybitV5LinearPositionRow[];
-          const fact = bybit.rest.positions(scope, rows);
-          void fact;
-        `,
-      );
-
-      const result = runFixtureTsc(projectDir);
-
-      expect(result.ok).toBe(true);
-      expect(result.output).toBe('');
+      const quickStart = readFileSync(join(packageRoot, 'examples/bybit-quickstart.mts'), 'utf8');
+      writeFixtureTypeProject(projectDir, quickStart + "\nimport './bybit-linear-snapshot.js';");
+      cpSync(join(packageRoot, 'examples/bybit-linear-snapshot.ts'), join(projectDir, 'bybit-linear-snapshot.ts'));
+      cpSync(join(__dirname, 'bybit-linear-snapshot.mjs'), join(projectDir, 'bybit-linear-snapshot.mjs'));
+      expect(runFixtureTsc(projectDir)).toEqual({ ok: true, output: '' });
+      writeFileSync(join(projectDir, 'quickstart.mts'), quickStart);
+      expect(runFixtureNode(projectDir, 'quickstart.mts')).toEqual({ ok: true, output: '24.2\n[]\n' });
+      expect(runFixtureNode(projectDir, 'bybit-linear-snapshot.mjs')).toEqual({ ok: true, output: '' });
     } finally {
       rmSync(projectDir, { recursive: true, force: true });
     }

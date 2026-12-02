@@ -51,6 +51,8 @@
     "docs/workflows/**/*.md",
     "examples/binance-usdm-exchange-account-state.ts",
     "examples/entityEvents/**/*",
+    "examples/bybit-quickstart.mts",
+    "examples/bybit-linear-snapshot.ts",
     "examples/bybit-v5-linear-exchange-account-state.ts"
   ],
   "scripts": {

@@ -4,6 +4,7 @@
       "rootDir": "..",  // Change this to allow access to parent directory
       "outDir": "../dist/examples",
       "noEmit": true,
+        "allowImportingTsExtensions": true,
       "paths": {
         "accountstate": ["../src/index.ts"],
         "accountstate/binance": ["../src/adapters/binance/index.ts"],

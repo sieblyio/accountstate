@@ -78,59 +78,27 @@ to request it.
 
 ## Quick Start
 
-Most exchange applications already have two feeds into account state:
-
-- REST API responses for the latest account snapshot.
-- Private WebSocket account events for live changes.
-
-In an ideal system these allow for a powerful event-driven architecture. Use the REST API to backfill initial state. Once your local state store is in sync, use the WebSocket stream to feed realtime updates into the store, passively keeping your local state in sync with exchange state.
-
-When your app needs balances, positions, or order state, read the local store
-instead of blocking on a REST call.
-
-The `ExchangeAccountStateStore` is designed around that flow. Your app owns the
-REST clients, WebSocket clients, API keys, reconnects, retries, and scheduling.
-`accountstate` only applies the account-state facts you give it and exposes a
-current read model.
+Start with a captured Bybit position and the private update that closed it. This
+example runs offline. Install `accountstate` and `bybit-api`, save the code as
+`bybit-quickstart.mts`, and run `node bybit-quickstart.mts` with Node.js 24.
 
 ```typescript
-import { ExchangeAccountStateStore, type AccountScope } from 'accountstate';
+import { ExchangeAccountStateStore } from 'accountstate';
+import { bybit, bybitRawSamples } from 'accountstate/bybit';
 
-const scope: AccountScope = {
-  exchange: 'binance',
-  accountId: 'primary',
-  product: 'usdm',
-  environment: 'mainnet',
-};
-
+const scope = { exchange: 'bybit', accountId: 'demo', product: 'linear' };
 const state = new ExchangeAccountStateStore();
 
-// Initial and periodic REST snapshots.
-state.setPositions(scope, normalizedPositions);
-state.setOpenOrders(scope, normalizedOpenOrders);
-state.setBalances(scope, normalizedBalances);
+state.ingest(bybit.rest.positions(scope, [bybitRawSamples.restOneWayLongPosition]));
+console.log(state.getPosition(scope, { symbol: 'IPUSDT' })?.quantity); // 24.2
 
-// Private WebSocket updates.
-state.applyOrderUpdate(scope, normalizedOrderUpdate);
-state.applyPositionUpdate(scope, normalizedPositionUpdate);
-state.applyBalanceUpdate(scope, normalizedBalanceUpdate);
-
-// Reconnects or known stream gaps mark state that should be checked via REST.
-state.recordStreamReconnected(scope, {
-  reason: 'private WebSocket stream restarted',
-});
-
-const account = state.getAccount(scope); // current account view
-
-if (!account.readyToTrade) {
-  for (const check of account.stateChecks) {
-    await checkStateFromRest(check);
-  }
-  return;
-}
-
-planner.plan(account);
+state.ingest(bybit.ws.privateEvent(scope, bybitRawSamples.wsZeroPositionEvent));
+console.log(state.getPositions(scope)); // []
 ```
+
+With a live feed, pass the SDK's REST response rows and private messages to
+the same two adapter methods. Call `state.getAccount(scope)` for the whole
+view. To dump it as JSON, use `JSON.stringify(state.getAccount(scope), null, 2)`.
 
 The common query methods are intentionally direct:
 
@@ -400,7 +368,7 @@ exchange integrations.
 
 ### Bybit Futures
 
-1. Create `.env` file:
+1. Create `examples/.env` with credentials for the selected Bybit environment:
 
    ```
    BYBIT_API_KEY=your_api_key
@@ -410,7 +378,8 @@ exchange integrations.
 2. Build and run the example:
    ```bash
    npm run build
-   npx ts-node --esm examples/bybit-v5-linear-exchange-account-state.ts
+   npm ci --prefix examples
+   npm --prefix examples run start:bybit
    ```
 
 The older `examples/bybit-futures.ts` file demonstrates the legacy

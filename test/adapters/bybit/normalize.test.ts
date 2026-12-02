@@ -359,10 +359,49 @@ describe('Bybit adapter normalizers', () => {
     ]);
   });
 
+  it('keeps a zero-fill triggered stop visible from Untriggered through New', () => {
+    const state = new ExchangeAccountStateStore();
+    const stop = bybitRawSamples.restConditionalStopOrder;
+    state.ingest(bybit.rest.activeOrders(scope, [orderRow(stop)]));
+    for (const orderStatus of ['Triggered', 'New', 'Filled']) {
+      const event = privateEvent({ ...bybitRawSamples.wsFilledOrderEvent,
+        data: [{ ...stop, orderStatus, cumExecQty: orderStatus === 'Filled' ? stop.qty : '0' }] });
+      state.ingest(bybit.ws.privateEvent(scope, event));
+      const active = orderStatus !== 'Filled';
+      expect(bybit.ws.routePrivateEvent(event)[0].kind).toBe(active ? 'activeOrder' : 'terminalOrder');
+      if (active) {
+        expect(state.getOpenOrders(scope)).toMatchObject([{ exchangeOrderId: stop.orderId, executedQuantity: '0', status: 'new' }]);
+      } else {
+        expect(state.getOpenOrders(scope)).toEqual([]);
+      }
+    }
+  });
+
+  it('keeps reported wallet totals even on a push with no changed coins', () => {
+    const state = new ExchangeAccountStateStore();
+    const wallet = bybitRawSamples.restWalletBalance;
+    const initial = bybit.rest.walletBalances(scope, [{ ...wallet, coin: [...wallet.coin] }]);
+    state.ingest(initial);
+    const previous = state.getAccount(scope);
+    const event = privateEvent({ topic: 'wallet', creationTime: 101, data: [{ ...wallet, totalEquity: '1025', coin: [] }] });
+    const push = bybit.ws.privateEvent(scope, event);
+    const empty = new ExchangeAccountStateStore();
+    empty.ingest(push);
+    expect(empty.getAccount(scope).canTrustBalances).toBe(false);
+    const changes = state.ingest(push);
+    const updated = state.getAccount(scope);
+    expect(changes.flatMap(c => c.changedSubjects)).toContain('balances');
+    expect(updated.balances).toEqual(previous.balances);
+    expect(previous.walletTotals[0].totalEquity).toBe('1000');
+    expect(updated.walletTotals).toMatchObject([{ accountType: 'UNIFIED', currency: 'USD', totalEquity: '1025' }]);
+    state.ingest(bybit.rest.walletBalances(scope, []));
+    expect(state.getAccount(scope).walletTotals).toEqual([]);
+  });
+
   it('exposes Bybit terminal status classifiers and exact fingerprints', () => {
     expect(isBybitTerminalOrderStatus('Filled')).toBe(true);
     expect(isBybitTerminalOrderStatus('Expired')).toBe(true);
-    expect(isBybitTerminalOrderStatus('Triggered')).toBe(true);
+    expect(isBybitTerminalOrderStatus('Triggered')).toBe(false);
     expect(isBybitTerminalOrderStatus('Untriggered')).toBe(false);
     expect(bybit.ws.isTerminalOrderStatus('Deactivated')).toBe(true);
 

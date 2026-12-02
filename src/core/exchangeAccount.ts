@@ -12,6 +12,7 @@ import type {
   ConfidenceState,
   StateCheck,
   NormalizedBalance,
+  WalletTotals,
   NormalizedFill,
   NormalizedOrder,
   NormalizedOrderKind,
@@ -291,6 +292,7 @@ export interface ExchangeAccount {
   positions: NormalizedPosition[];
   openOrders: NormalizedOrder[];
   balances: NormalizedBalance[];
+  walletTotals: WalletTotals[];
   fills: NormalizedFill[];
   readyToTrade: boolean;
   canTrustPositions: boolean;
@@ -491,6 +493,7 @@ export function createExchangeAccount(
       options.openOrderTrust ?? 'trustedOnly',
     ),
     balances: view.balances,
+    walletTotals: view.walletTotals,
     fills: view.fills,
     readyToTrade,
     canTrustPositions,

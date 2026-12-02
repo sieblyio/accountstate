@@ -4,6 +4,7 @@ import type { AccountFact, RestSnapshotFact } from '../../core/facts.js';
 import type {
   AccountScope,
   NormalizedBalance,
+  WalletTotals,
   NormalizedFill,
   NormalizedOrder,
   NormalizedOrderStatus,
@@ -276,6 +277,13 @@ export function normalizeBybitV5LinearExecution(
   };
 }
 
+function bybitWalletTotals(row: BybitWalletRow, scope: AccountScope): WalletTotals {
+  const { accountType, totalEquity, totalWalletBalance, totalMarginBalance,
+    totalAvailableBalance, totalInitialMargin, totalMaintenanceMargin } = row;
+  return { ...scope, accountType, currency: 'USD', totalEquity, totalWalletBalance,
+    totalMarginBalance, totalAvailableBalance, totalInitialMargin, totalMaintenanceMargin };
+}
+
 /**
  * Normalize one Bybit V5 wallet row into per-coin balances.
  */
@@ -365,7 +373,7 @@ export function normalizeBybitV5PrivateEvent(
     case 'wallet':
       return event.data.flatMap((wallet) => {
         const provenance = createStreamProvenance(event, options);
-        return normalizeBybitV5WalletBalances(
+        const coins = normalizeBybitV5WalletBalances(
           wallet,
           scope,
           event.creationTime,
@@ -377,6 +385,9 @@ export function normalizeBybitV5PrivateEvent(
           balance,
           provenance,
         }));
+        return [...coins, {
+          type: 'wallet_totals_updated' as const, scope, totals: bybitWalletTotals(wallet, scope), provenance,
+        }];
       });
     default:
       return [];
@@ -552,7 +563,7 @@ export function fingerprintBybitV5PrivateEvent(event: unknown): string {
 
 /**
  * Return true when a Bybit order status should not be treated as an active
- * open-order confirmation. `Triggered` is non-active for the stop-order row.
+ * open-order confirmation. A triggered conditional can still become a working order.
  */
 export function isBybitTerminalOrderStatus(status: string): boolean {
   return isTerminalBybitOrderStatus(status);
@@ -599,7 +610,7 @@ export const bybit = {
       options?: BybitRestSnapshotOptions,
     ) {
       const asOfMs = options?.asOfMs ?? 0;
-      return createRestSnapshot(
+      const snapshot = createRestSnapshot(
         scope,
         'balances',
         rows.flatMap((row) =>
@@ -608,6 +619,7 @@ export const bybit = {
         options,
         'replace-scope',
       );
+      return { ...snapshot, walletTotals: rows.map((row) => bybitWalletTotals(row, scope)) };
     },
     executions(
       scope: AccountScope,
@@ -774,11 +786,11 @@ function normalizeBybitOrderStatus(status: string): NormalizedOrderStatus {
     case 'New':
     case 'Active':
     case 'Untriggered':
+    case 'Triggered':
       return 'new';
     case 'PartiallyFilled':
       return 'partially_filled';
     case 'Filled':
-    case 'Triggered':
       return 'filled';
     case 'Cancelled':
     case 'Deactivated':
@@ -800,8 +812,7 @@ function isTerminalBybitOrderStatus(status: string): boolean {
     status === 'Deactivated' ||
     status === 'PartiallyFilledCanceled' ||
     status === 'Expired' ||
-    status === 'Rejected' ||
-    status === 'Triggered'
+    status === 'Rejected'
   );
 }
 
@@ -809,8 +820,6 @@ function terminalReasonFromBybitStatus(status: string): TerminalReason {
   switch (status) {
     case 'Filled':
       return 'filled';
-    case 'Triggered':
-      return 'triggered';
     case 'Cancelled':
     case 'Deactivated':
     case 'PartiallyFilledCanceled':

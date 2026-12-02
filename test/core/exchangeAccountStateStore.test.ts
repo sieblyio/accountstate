@@ -130,6 +130,7 @@ describe('ExchangeAccountStateStore snapshots', () => {
       positions: [],
       openOrders: [],
       balances: [],
+      walletTotals: [],
       fills: [],
       lifecycles: [],
       confidence: {

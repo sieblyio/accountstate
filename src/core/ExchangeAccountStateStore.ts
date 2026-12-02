@@ -83,6 +83,7 @@ import type {
   StateCheckSubject,
   InvariantViolation,
   NormalizedBalance,
+  WalletTotals,
   NormalizedFill,
   NormalizedOrder,
   NormalizedPosition,
@@ -125,6 +126,7 @@ interface ScopeState {
   positions: Map<string, NormalizedPosition>;
   openOrders: Map<string, NormalizedOrder>;
   balances: Map<string, NormalizedBalance>;
+  walletTotals: Map<string, WalletTotals>;
   fills: Map<string, NormalizedFill>;
   lifecycles: PositionLifecycle[];
   confidence: AccountViewConfidence;
@@ -141,6 +143,7 @@ type Row =
   | NormalizedPosition
   | NormalizedOrder
   | NormalizedBalance
+  | WalletTotals
   | NormalizedFill;
 
 /**
@@ -610,6 +613,13 @@ export class ExchangeAccountStateStore {
         );
         break;
       case 'balances':
+        if (input.walletTotals) {
+          this.#applyRows(
+            state.walletTotals, input.walletTotals, input,
+            (row): row is WalletTotals => isObject(row) && typeof row.accountType === 'string',
+            (wallet) => wallet.accountType, () => !input.coverage, changeSet,
+          );
+        }
         this.#applyRows(
           state.balances,
           input.rows,
@@ -640,6 +650,11 @@ export class ExchangeAccountStateStore {
       getChangedItemCount(changeSet) > countsBefore
     ) {
       addChangedSubject(changeSet, input.subject);
+    }
+
+    // A wallet header alone says nothing about the completeness or age of its coin rows.
+    if (input.walletTotals && input.mode === 'upsert-only' && input.rows.length === 0) {
+      return changeSet;
     }
 
     const watermarksBefore = state.watermarks;
@@ -980,6 +995,7 @@ export class ExchangeAccountStateStore {
       case 'order_updated':
       case 'trade_executed':
       case 'balance_updated':
+      case 'wallet_totals_updated':
       case 'stream_gap':
         return this.#applyPrivateStreamEvent(input);
       case 'local_submission_accepted':
@@ -1052,6 +1068,7 @@ export class ExchangeAccountStateStore {
       positions: positions.map(clonePosition),
       openOrders: openOrders.map(cloneOrder),
       balances: balances.map(cloneBalance),
+      walletTotals: Array.from(state?.walletTotals.values() ?? [], cloneRow),
       fills: fills.map(cloneFill),
       lifecycles: state ? state.lifecycles.map(cloneLifecycle) : [],
       confidence: { ...confidence },
@@ -1093,6 +1110,17 @@ export class ExchangeAccountStateStore {
           subject: 'fills',
           mode: 'upsert-only',
           rows: [input.fill],
+          source: input.provenance.source,
+          asOfMs: getProvenanceAsOfMs(input.provenance),
+          provenance: input.provenance,
+        });
+      case 'wallet_totals_updated':
+        return this.#applySnapshot({
+          scope: input.scope,
+          subject: 'balances',
+          mode: 'upsert-only',
+          rows: [],
+          walletTotals: [input.totals],
           source: input.provenance.source,
           asOfMs: getProvenanceAsOfMs(input.provenance),
           provenance: input.provenance,
@@ -1559,6 +1587,7 @@ export class ExchangeAccountStateStore {
       positions: new Map(),
       openOrders: new Map(),
       balances: new Map(),
+      walletTotals: new Map(),
       fills: new Map(),
       lifecycles: [],
       confidence: createInitialConfidence(),

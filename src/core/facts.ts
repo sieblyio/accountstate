@@ -11,6 +11,7 @@ import type {
   StateSource,
   TerminalReason,
   TimestampMs,
+  WalletTotals,
 } from './types.js';
 
 export type SnapshotRow =
@@ -49,6 +50,12 @@ export type NormalizedPrivateEvent =
       type: 'balance_updated';
       scope: AccountScope;
       balance: NormalizedBalance;
+      provenance: Provenance;
+    }
+  | {
+      type: 'wallet_totals_updated';
+      scope: AccountScope;
+      totals: WalletTotals;
       provenance: Provenance;
     }
   | {

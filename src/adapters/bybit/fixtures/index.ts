@@ -177,7 +177,7 @@ export const bybitAccountStateFixtures = [
     facts: [
       ...bybit.ws.privateEvent(
         scope,
-        privateEvent(bybitRawSamples.wsZeroPositionEvent),
+        bybitRawSamples.wsZeroPositionEvent,
       ),
     ],
     expect: {
