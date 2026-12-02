@@ -1,11 +1,11 @@
 {
   "name": "accountstate",
-  "version": "0.0.32",
+  "version": "1.0.0",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/sieblyio/accountstate.git"
   },
-  "description": "Simple, reusable, in-memory account state store for working with exchange positions",
+  "description": "In-memory account state store for crypto exchange applications",
   "author": "tiagosiebler",
   "license": "MIT",
   "main": "dist/cjs/index.js",
@@ -16,11 +16,44 @@
       "import": "./dist/mjs/index.js",
       "require": "./dist/cjs/index.js",
       "types": "./dist/mjs/index.d.ts"
+    },
+    "./core": {
+      "import": "./dist/mjs/core/index.js",
+      "require": "./dist/cjs/core/index.js",
+      "types": "./dist/mjs/core/index.d.ts"
+    },
+    "./conformance": {
+      "import": "./dist/mjs/conformance.js",
+      "require": "./dist/cjs/conformance.js",
+      "types": "./dist/mjs/conformance.d.ts"
+    },
+    "./binance": {
+      "import": "./dist/mjs/adapters/binance/index.js",
+      "require": "./dist/cjs/adapters/binance/index.js",
+      "types": "./dist/mjs/adapters/binance/index.d.ts"
+    },
+    "./bybit": {
+      "import": "./dist/mjs/adapters/bybit/index.js",
+      "require": "./dist/cjs/adapters/bybit/index.js",
+      "types": "./dist/mjs/adapters/bybit/index.d.ts"
     }
   },
   "type": "module",
   "files": [
-    "dist/*"
+    "dist/*",
+    "docs/README.md",
+    "docs/adapters/**/*.md",
+    "docs/core/exchange-account-state-store.md",
+    "docs/core/private-event-routing.md",
+    "docs/entityEvents/**/*.md",
+    "docs/legacy/**/*.md",
+    "docs/testing/**/*.md",
+    "docs/workflows/**/*.md",
+    "examples/binance-usdm-exchange-account-state.ts",
+    "examples/entityEvents/**/*",
+    "examples/bybit-quickstart.mts",
+    "examples/bybit-linear-snapshot.ts",
+    "examples/bybit-v5-linear-exchange-account-state.ts"
   ],
   "scripts": {
     "build": "rm -fr dist/* && tsc -p tsconfig.esm.json && tsc -p tsconfig.cjs.json && bash ./postBuild.sh",
@@ -30,7 +63,9 @@
     "clean": "tsc --build --clean tsconfig.build.json",
     "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",
     "lint": "eslint \"{src,apps,libs,test}/**/*.ts\" --fix",
-    "test": "jest --passWithNoTests",
+    "prepack": "npm run build && npm run scan:package",
+    "scan:package": "node scripts/scan-package-for-secrets.mjs",
+    "test": "tsc -p test/tsconfig.test.json --noEmit && npm run build && npm run scan:package && jest --passWithNoTests",
     "testOther": "node --test --loader ts-node/esm src/**/*.test.ts",
     "test:watch": "jest --watch",
     "test:cov": "jest --coverage",
@@ -41,8 +76,11 @@
     "@eslint/js": "^10.0.1",
     "@types/jest": "^30.0.0",
     "@types/node": "^25.6.0",
+    "@types/ws": "^8.18.1",
     "@typescript-eslint/eslint-plugin": "^8.59.1",
     "@typescript-eslint/parser": "^8.59.1",
+    "binance": "^3.6.15",
+    "bybit-api": "^4.8.7",
     "eslint": "^10.2.1",
     "eslint-config-prettier": "^10.1.8",
     "eslint-plugin-prettier": "^5.5.5",
@@ -53,6 +91,18 @@
     "ts-node": "^10.9.2",
     "typescript": "^6.0.3"
   },
+  "peerDependencies": {
+    "binance": "^3.6.15",
+    "bybit-api": "^4.8.7"
+  },
+  "peerDependenciesMeta": {
+    "binance": {
+      "optional": true
+    },
+    "bybit-api": {
+      "optional": true
+    }
+  },
   "funding": {
     "type": "individual",
     "url": "https://github.com/sponsors/tiagosiebler"
@@ -60,5 +110,8 @@
   "bugs": {
     "url": "https://github.com/sieblyio/accountstate/issues"
   },
-  "homepage": "https://github.com/sieblyio/accountstate#readme"
+  "homepage": "https://github.com/sieblyio/accountstate#readme",
+  "overrides": {
+    "ws@8.21.1": "8.23.1"
+  }
 }

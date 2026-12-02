@@ -1,6 +1,8 @@
 # compiled output
 /dist
 /node_modules
+/examples/node_modules/
+/examples/.env
 localtest.sh
 repomix.sh
 
