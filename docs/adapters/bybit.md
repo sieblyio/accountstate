@@ -12,6 +12,13 @@ describes the symbol-side queueing and confirmation model that should live in
 your application, not in the adapter. For application workflow tests,
 see [Position manager conformance](../testing/position-manager-conformance.md).
 
+For a first read, run the [offline quick start](../../examples/bybit-quickstart.mts).
+The [live example](../../examples/bybit-v5-linear-exchange-account-state.ts) waits
+for the private subscription acknowledgement and follows every cursor before
+replacing the current rows. Collect all pages covering the account before passing
+them to a replacement snapshot. Each separate replacement can remove rows from
+the previous one.
+
 ## Install
 
 ```bash
@@ -36,8 +43,8 @@ const scope: AccountScope = {
 
 const state = new ExchangeAccountStateStore();
 
-state.ingest(bybit.rest.positions(scope, positionResponse.result.list));
-state.ingest(bybit.rest.activeOrders(scope, activeOrdersResponse.result.list));
+state.ingest(bybit.rest.positions(scope, allPositionRows));
+state.ingest(bybit.rest.activeOrders(scope, allOpenOrderRows));
 state.ingest(bybit.rest.walletBalances(scope, walletResponse.result.list));
 
 ws.on('update', (event) => {

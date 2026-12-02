@@ -164,8 +164,8 @@ The Bybit V5 linear adapter follows the same flow:
 ```typescript
 import { bybit } from 'accountstate/bybit';
 
-state.ingest(bybit.rest.positions(scope, positionResponse.result.list));
-state.ingest(bybit.rest.activeOrders(scope, activeOrdersResponse.result.list));
+state.ingest(bybit.rest.positions(scope, allPositionRows));
+state.ingest(bybit.rest.activeOrders(scope, allOpenOrderRows));
 state.ingest(bybit.rest.walletBalances(scope, walletResponse.result.list));
 state.ingest(bybit.ws.privateEvent(scope, privateEvent));
 
