@@ -1,10 +1,10 @@
 # Typescript Account State Store for Trading Applications
 
-[![Build & Test](https://github.com/tiagosiebler/accountstate/actions/workflows/test.yml/badge.svg)](https://github.com/tiagosiebler/accountstate/actions/workflows/test.yml)
+[![Build & Test](https://github.com/sieblyio/accountstate/actions/workflows/test.yml/badge.svg)](https://github.com/sieblyio/accountstate/actions/workflows/test.yml)
 [![npm version](https://img.shields.io/npm/v/accountstate)][1]
 [![npm size](https://img.shields.io/bundlephobia/min/accountstate/latest)][1]
 [![npm downloads](https://img.shields.io/npm/dt/accountstate)][1]
-[![last commit](https://img.shields.io/github/last-commit/tiagosiebler/accountstate)][1]
+[![last commit](https://img.shields.io/github/last-commit/sieblyio/accountstate)][1]
 [![Telegram](https://img.shields.io/badge/chat-on%20telegram-blue.svg)](https://t.me/nodetraders)
 
 [1]: https://www.npmjs.com/package/accountstate

@@ -60,5 +60,27 @@
   "bugs": {
     "url": "https://github.com/sieblyio/accountstate/issues"
   },
-  "homepage": "https://github.com/sieblyio/accountstate#readme"
+  "homepage": "https://github.com/sieblyio/accountstate#readme",
+  "keywords": [
+    "crypto",
+    "crypto-exchange",
+    "account-state",
+    "trading-bot",
+    "positions",
+    "balances",
+    "orders",
+    "typescript",
+    "nodejs",
+    "siebly",
+    "hyperliquid",
+    "binance",
+    "bybit",
+    "okx",
+    "bitget",
+    "kucoin",
+    "gateio",
+    "coinbase",
+    "kraken",
+    "htx"
+  ]
 }
