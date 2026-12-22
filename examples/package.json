@@ -6,8 +6,8 @@
         "start:binance": "ts-node --esm binance-futures-usdm.ts"
     },
     "dependencies": {
-        "binance": "^2.15.22",
-        "bybit-api": "^4.4.0",
+        "binance": "^3.6.14",
+        "bybit-api": "^4.8.7",
         "dotenv": "^16.6.1"
     }
 }
